@@ -153,7 +153,7 @@
                     <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-100 border border-rose-400"></span> Desvio Negativo</span>
                 </div>
             </div>
-            <div id="tableContainer" class="table-scroll overflow-x-auto w-full">
+            <div id="tableContainer" class="w-full">
                 <!-- Tabela gerada via JS -->
             </div>
             <div id="holidaysSummaryBar" class="px-5 py-3 bg-amber-50/70 border-t border-amber-200/80 text-xs text-amber-950 flex flex-wrap items-center gap-2">
@@ -682,7 +682,7 @@
                     const dev = (Number(totals[f.key]) || 0) - (Number(goals[f.key]) || 0);
                     const sign = dev > 0 ? '+' : '';
                     devCell.textContent = sign + formatFieldValue(f, dev);
-                    devCell.className = `px-2.5 py-2 text-right font-bold whitespace-nowrap ${
+                    devCell.className = `px-1 py-1.5 text-right font-bold leading-tight ${
                         dev > 0 ? 'text-emerald-700 bg-emerald-50/80' : (dev < 0 ? 'text-rose-700 bg-rose-50/80' : 'text-slate-600')
                     }`;
                 }
@@ -739,14 +739,36 @@
 
         function renderGroupHeadersRow() {
             return `
-                <tr class="bg-slate-900 text-white text-[11px] font-bold uppercase tracking-wider">
-                    <th colspan="2" class="px-3 py-2 text-left border-r border-slate-700">Calendário / Período</th>
-                    <th class="px-2 py-2 text-center border-r border-slate-700 bg-slate-800">Geral</th>
-                    <th colspan="4" class="px-3 py-2 text-center border-r border-slate-700 bg-jll-red/90">Vendedores</th>
-                    <th colspan="5" class="px-3 py-2 text-center border-r border-slate-700 bg-slate-700">Compradores</th>
-                    <th class="px-2 py-2 text-center bg-slate-800">Receita</th>
+                <tr class="bg-slate-900 text-white text-[10px] font-bold uppercase tracking-tight">
+                    <th colspan="2" class="px-1.5 py-1.5 text-left border-r border-slate-700">Calendário</th>
+                    <th class="px-1 py-1.5 text-center border-r border-slate-700 bg-slate-800">Geral</th>
+                    <th colspan="4" class="px-1 py-1.5 text-center border-r border-slate-700 bg-jll-red/90">Vendedores</th>
+                    <th colspan="5" class="px-1 py-1.5 text-center border-r border-slate-700 bg-slate-700">Compradores</th>
+                    <th class="px-1 py-1.5 text-center bg-slate-800">Receita</th>
                 </tr>
             `;
+        }
+
+        function formatCompactHeaderLabel(field) {
+            if (field.key === 'facturacao') return 'Fact. (€)';
+            if (field.key === 'proposta') return 'Prop.';
+            if (field.key === 'reuniaoC') return 'Reun.';
+            if (field.key === 'preAnga') return 'Pré-Ang.';
+            if (field.key === 'anga') return 'Anga.';
+            return field.label;
+        }
+
+        function formatShortWeekday(weekday) {
+            const map = {
+                'Segunda-feira': 'Seg',
+                'Terça-feira': 'Ter',
+                'Quarta-feira': 'Qua',
+                'Quinta-feira': 'Qui',
+                'Sexta-feira': 'Sex',
+                'Sábado': 'Sáb',
+                'Domingo': 'Dom'
+            };
+            return map[weekday] || weekday.slice(0, 3);
         }
 
         function renderMonthlyTable(mObj, totals, goals) {
@@ -775,7 +797,7 @@
                 const wt = emptyMetrics();
                 bodyHtml += `
                     <tr class="bg-slate-100/90 border-y border-slate-200">
-                        <td colspan="${FIELDS.length + 2}" class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
+                        <td colspan="${FIELDS.length + 2}" class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-700">
                             ${wIdx + 1}ª Semana
                         </td>
                     </tr>
@@ -788,16 +810,19 @@
                         ? 'bg-amber-50/90 hover:bg-amber-100/70 border-b border-amber-200/80'
                         : 'hover:bg-slate-50 border-b border-slate-100';
 
-                    bodyHtml += `<tr class="${trClass}" title="${isHoliday ? 'Feriado: ' + day.holiday : day.weekday}">`;
+                    const shortDate = day.displayDate.slice(0, 5);
+                    const shortDay = formatShortWeekday(day.weekday);
+
+                    bodyHtml += `<tr class="${trClass}" title="${day.displayDate} · ${day.weekday}${isHoliday ? ' · Feriado: ' + day.holiday : ''}">`;
                     bodyHtml += `
-                        <td class="px-3 py-1.5 text-xs font-semibold text-slate-800 whitespace-nowrap">
-                            <div class="flex items-center gap-1.5">
-                                <span>${day.displayDate}</span>
-                                ${isHoliday ? `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-200/90 text-amber-950 border border-amber-300">Feriado</span>` : ''}
+                        <td class="px-1.5 py-1 text-[11px] font-semibold text-slate-800 leading-tight">
+                            <div class="flex items-center gap-1">
+                                <span>${shortDate}</span>
+                                ${isHoliday ? `<span class="px-1 py-0.2 text-[9px] font-bold rounded bg-amber-200/90 text-amber-950 border border-amber-300">F</span>` : ''}
                             </div>
                         </td>
-                        <td class="px-3 py-1.5 text-xs text-slate-500 whitespace-nowrap border-r border-slate-200/80">
-                            ${day.weekday}${isHoliday ? ` <span class="text-amber-800 font-medium">(${day.holiday})</span>` : ''}
+                        <td class="px-1 py-1 text-[11px] text-slate-500 leading-tight border-r border-slate-200/80">
+                            <span class="font-medium text-slate-700">${shortDay}</span>${isHoliday ? ` <span class="text-amber-800 font-semibold">· Fer.</span>` : ''}
                         </td>
                     `;
 
@@ -805,7 +830,7 @@
                         const val = row[f.key] ?? '';
                         wt[f.key] += Number(val) || 0;
                         bodyHtml += `
-                            <td class="p-1 text-right border-r border-slate-100 last:border-r-0">
+                            <td class="p-0.5 text-right border-r border-slate-100 last:border-r-0">
                                 <input
                                     type="number"
                                     min="0"
@@ -813,7 +838,7 @@
                                     value="${val}"
                                     aria-label="${day.displayDate} - ${f.label}"
                                     oninput="onCellInput('${day.dateKey}', '${f.key}', this.value)"
-                                    class="w-20 sm:w-24 px-2 py-1 text-xs font-semibold text-right rounded-lg border border-slate-200 bg-white focus:border-jll-red focus:ring-1 focus:ring-jll-red outline-none transition-colors"
+                                    class="w-full min-w-0 px-1 py-1 text-[11px] font-semibold text-right rounded border border-slate-200 bg-white focus:border-jll-red focus:ring-1 focus:ring-jll-red outline-none transition-colors"
                                 >
                             </td>
                         `;
@@ -822,49 +847,132 @@
                     bodyHtml += `</tr>`;
                 });
 
-                bodyHtml += `<tr class="bg-slate-50 font-bold text-xs text-slate-800 border-b border-slate-200">`;
-                bodyHtml += `<td colspan="2" class="px-3 py-2 text-right uppercase tracking-wider text-slate-600 border-r border-slate-200">Subtotal ${wIdx + 1}ª Sem. (T)</td>`;
+                bodyHtml += `<tr class="bg-slate-50 font-bold text-[11px] text-slate-800 border-b border-slate-200">`;
+                bodyHtml += `<td colspan="2" class="px-1.5 py-1.5 text-right uppercase tracking-tight text-slate-600 border-r border-slate-200 leading-tight">Sub. ${wIdx + 1}ª Sem.</td>`;
                 FIELDS.forEach(f => {
-                    bodyHtml += `<td id="week_${wIdx}_${f.key}" class="px-2.5 py-2 text-right whitespace-nowrap border-r border-slate-200/70 last:border-r-0">${formatFieldValue(f, wt[f.key])}</td>`;
+                    bodyHtml += `<td id="week_${wIdx}_${f.key}" class="px-1 py-1.5 text-right leading-tight border-r border-slate-200/70 last:border-r-0">${formatFieldValue(f, wt[f.key])}</td>`;
                 });
                 bodyHtml += `</tr>`;
             });
 
             let footerHtml = `
-                <tr class="bg-jll-navy text-white font-bold text-xs">
-                    <td colspan="2" class="px-3 py-2.5 text-right uppercase tracking-wider border-r border-slate-700">TOTAL MENSAL</td>
-                    ${FIELDS.map(f => `<td id="sum_total_${f.key}" class="px-2.5 py-2.5 text-right whitespace-nowrap border-r border-slate-700/60 last:border-r-0">${formatFieldValue(f, totals[f.key])}</td>`).join('')}
+                <tr class="bg-jll-navy text-white font-bold text-[11px]">
+                    <td colspan="2" class="px-1.5 py-2 text-right uppercase tracking-tight border-r border-slate-700 leading-tight">TOTAL MÊS</td>
+                    ${FIELDS.map(f => `<td id="sum_total_${f.key}" class="px-1 py-2 text-right leading-tight border-r border-slate-700/60 last:border-r-0">${formatFieldValue(f, totals[f.key])}</td>`).join('')}
                 </tr>
-                <tr class="bg-slate-100 font-semibold text-xs text-slate-700 border-b border-slate-200">
-                    <td colspan="2" class="px-3 py-2 text-right uppercase tracking-wider border-r border-slate-200">TOTAL (%)</td>
+                <tr class="bg-slate-100 font-semibold text-[11px] text-slate-700 border-b border-slate-200">
+                    <td colspan="2" class="px-1.5 py-1.5 text-right uppercase tracking-tight border-r border-slate-200 leading-tight">TOTAL (%)</td>
                     ${FIELDS.map(f => {
                         const pct = goals[f.key] > 0 ? (totals[f.key] / goals[f.key]) * 100 : 0;
-                        return `<td id="sum_pct_${f.key}" class="px-2.5 py-2 text-right whitespace-nowrap border-r border-slate-200/70 last:border-r-0">${formatPct(pct)}</td>`;
+                        return `<td id="sum_pct_${f.key}" class="px-1 py-1.5 text-right leading-tight border-r border-slate-200/70 last:border-r-0">${formatPct(pct)}</td>`;
                     }).join('')}
                 </tr>
-                <tr class="bg-white font-semibold text-xs text-slate-700 border-b border-slate-200">
-                    <td colspan="2" class="px-3 py-2 text-right uppercase tracking-wider border-r border-slate-200">GOAL (OBJECTIVO)</td>
-                    ${FIELDS.map(f => `<td class="px-2.5 py-2 text-right whitespace-nowrap border-r border-slate-200/70 last:border-r-0">${formatFieldValue(f, goals[f.key])}</td>`).join('')}
+                <tr class="bg-white font-semibold text-[11px] text-slate-700 border-b border-slate-200">
+                    <td colspan="2" class="px-1.5 py-1.5 text-right uppercase tracking-tight border-r border-slate-200 leading-tight">GOAL</td>
+                    ${FIELDS.map(f => `<td class="px-1 py-1.5 text-right leading-tight border-r border-slate-200/70 last:border-r-0">${formatFieldValue(f, goals[f.key])}</td>`).join('')}
                 </tr>
-                <tr class="bg-white font-bold text-xs">
-                    <td colspan="2" class="px-3 py-2 text-right uppercase tracking-wider text-slate-800 border-r border-slate-200">DESVIO (DEV)</td>
+                <tr class="bg-white font-bold text-[11px]">
+                    <td colspan="2" class="px-1.5 py-1.5 text-right uppercase tracking-tight text-slate-800 border-r border-slate-200 leading-tight">DESVIO</td>
                     ${FIELDS.map(f => {
                         const dev = (Number(totals[f.key]) || 0) - (Number(goals[f.key]) || 0);
                         const sign = dev > 0 ? '+' : '';
                         const cls = dev > 0 ? 'text-emerald-700 bg-emerald-50/80' : (dev < 0 ? 'text-rose-700 bg-rose-50/80' : 'text-slate-600');
-                        return `<td id="sum_dev_${f.key}" class="px-2.5 py-2 text-right whitespace-nowrap border-r border-slate-200/70 last:border-r-0 ${cls}">${sign}${formatFieldValue(f, dev)}</td>`;
+                        return `<td id="sum_dev_${f.key}" class="px-1 py-1.5 text-right leading-tight border-r border-slate-200/70 last:border-r-0 ${cls}">${sign}${formatFieldValue(f, dev)}</td>`;
                     }).join('')}
                 </tr>
             `;
 
             container.innerHTML = `
-                <table class="min-w-full border-collapse">
+                <table class="w-full table-fixed border-collapse">
+                    <colgroup>
+                        <col class="w-[6.5%]">
+                        <col class="w-[6.5%]">
+                        ${FIELDS.map(() => `<col class="w-[7.9%]">`).join('')}
+                    </colgroup>
                     <thead>
                         ${renderGroupHeadersRow()}
-                        <tr class="bg-slate-50 text-slate-600 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200">
-                            <th class="px-3 py-2 text-left">Data</th>
-                            <th class="px-3 py-2 text-left border-r border-slate-200">Dia da Semana</th>
-                            ${FIELDS.map(f => `<th class="px-2.5 py-2 text-right whitespace-nowrap border-r border-slate-200/70 last:border-r-0">${f.label}</th>`).join('')}
+                        <tr class="bg-slate-50 text-slate-600 text-[10px] font-bold uppercase tracking-tight border-b border-slate-200">
+                            <th class="px-1.5 py-1.5 text-left">Data</th>
+                            <th class="px-1 py-1.5 text-left border-r border-slate-200">Dia</th>
+                            ${FIELDS.map(f => `<th class="px-1 py-1.5 text-right leading-tight border-r border-slate-200/70 last:border-r-0" title="${f.label}">${formatCompactHeaderLabel(f)}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>${bodyHtml}</tbody>
+                    <tfoot>${footerHtml}</tfoot>
+                </table>
+            `;
+        }
+
+        function renderAccumulatedTable(acc) {
+            const container = document.getElementById('tableContainer');
+            const holidaysBar = document.getElementById('holidaysSummaryBar');
+            if (holidaysBar) {
+                holidaysBar.innerHTML = `<span class="font-bold">Resumo Anual 2027:</span> Valores consolidados dos 12 meses de 2027 agrupados por trimestre (1T a 4T).`;
+            }
+
+            let bodyHtml = '';
+            QUARTERS.forEach(q => {
+                MONTHS.filter(m => m.quarter === q).forEach(m => {
+                    const row = acc.byMonth[m.id];
+                    bodyHtml += `
+                        <tr class="hover:bg-slate-50 border-b border-slate-100 text-[11px]">
+                            <td class="px-1.5 py-1.5 font-semibold text-slate-800 leading-tight">${m.short} 27</td>
+                            <td class="px-1 py-1.5 text-slate-500 leading-tight border-r border-slate-200/80">${q.replace(' - 2027', '')}</td>
+                            ${FIELDS.map(f => `<td class="px-1 py-1.5 text-right font-medium text-slate-700 leading-tight border-r border-slate-100 last:border-r-0">${formatFieldValue(f, row[f.key])}</td>`).join('')}
+                        </tr>
+                    `;
+                });
+
+                const qt = acc.byQuarter[q];
+                bodyHtml += `
+                    <tr class="bg-slate-100/90 font-bold text-[11px] text-slate-900 border-y border-slate-200">
+                        <td colspan="2" class="px-1.5 py-1.5 text-right uppercase tracking-tight border-r border-slate-200 leading-tight">Sub. ${q.replace(' - 2027', '')}</td>
+                        ${FIELDS.map(f => `<td class="px-1 py-1.5 text-right leading-tight border-r border-slate-200/70 last:border-r-0">${formatFieldValue(f, qt[f.key])}</td>`).join('')}
+                    </tr>
+                `;
+            });
+
+            const { totals, goals } = acc;
+            const footerHtml = `
+                <tr class="bg-jll-navy text-white font-bold text-[11px]">
+                    <td colspan="2" class="px-1.5 py-2 text-right uppercase tracking-tight border-r border-slate-700 leading-tight">TOTAL 2027</td>
+                    ${FIELDS.map(f => `<td class="px-1 py-2 text-right leading-tight border-r border-slate-700/60 last:border-r-0">${formatFieldValue(f, totals[f.key])}</td>`).join('')}
+                </tr>
+                <tr class="bg-slate-100 font-semibold text-[11px] text-slate-700 border-b border-slate-200">
+                    <td colspan="2" class="px-1.5 py-1.5 text-right uppercase tracking-tight border-r border-slate-200 leading-tight">TOTAL (%)</td>
+                    ${FIELDS.map(f => {
+                        const pct = goals[f.key] > 0 ? (totals[f.key] / goals[f.key]) * 100 : 0;
+                        return `<td class="px-1 py-1.5 text-right leading-tight border-r border-slate-200/70 last:border-r-0">${formatPct(pct)}</td>`;
+                    }).join('')}
+                </tr>
+                <tr class="bg-white font-semibold text-[11px] text-slate-700 border-b border-slate-200">
+                    <td colspan="2" class="px-1.5 py-1.5 text-right uppercase tracking-tight border-r border-slate-200 leading-tight">GOAL 2027</td>
+                    ${FIELDS.map(f => `<td class="px-1 py-1.5 text-right leading-tight border-r border-slate-200/70 last:border-r-0">${formatFieldValue(f, goals[f.key])}</td>`).join('')}
+                </tr>
+                <tr class="bg-white font-bold text-[11px]">
+                    <td colspan="2" class="px-1.5 py-1.5 text-right uppercase tracking-tight text-slate-800 border-r border-slate-200 leading-tight">DESVIO 2027</td>
+                    ${FIELDS.map(f => {
+                        const dev = (Number(totals[f.key]) || 0) - (Number(goals[f.key]) || 0);
+                        const sign = dev > 0 ? '+' : '';
+                        const cls = dev > 0 ? 'text-emerald-700 bg-emerald-50/80' : (dev < 0 ? 'text-rose-700 bg-rose-50/80' : 'text-slate-600');
+                        return `<td class="px-1 py-1.5 text-right leading-tight border-r border-slate-200/70 last:border-r-0 ${cls}">${sign}${formatFieldValue(f, dev)}</td>`;
+                    }).join('')}
+                </tr>
+            `;
+
+            container.innerHTML = `
+                <table class="w-full table-fixed border-collapse">
+                    <colgroup>
+                        <col class="w-[6.5%]">
+                        <col class="w-[6.5%]">
+                        ${FIELDS.map(() => `<col class="w-[7.9%]">`).join('')}
+                    </colgroup>
+                    <thead>
+                        ${renderGroupHeadersRow()}
+                        <tr class="bg-slate-50 text-slate-600 text-[10px] font-bold uppercase tracking-tight border-b border-slate-200">
+                            <th class="px-1.5 py-1.5 text-left">Mês</th>
+                            <th class="px-1 py-1.5 text-left border-r border-slate-200">Trim.</th>
+                            ${FIELDS.map(f => `<th class="px-1 py-1.5 text-right leading-tight border-r border-slate-200/70 last:border-r-0" title="${f.label}">${formatCompactHeaderLabel(f)}</th>`).join('')}
                         </tr>
                     </thead>
                     <tbody>${bodyHtml}</tbody>
